@@ -1,0 +1,338 @@
+{
+  "schema_version": "1.0",
+  "models": [
+    {
+      "id": "walls",
+      "name": "Cellular walls",
+      "morphology": "thin walls between pores",
+      "sigma": "2*sqrt(p) - p",
+      "param": {
+        "name": "K",
+        "units": "1/h"
+      },
+      "formula_latex": "F(t)=\\frac{1}{1-p_0}\\left[1-\\frac{4}{\\left(1+W_0\\!\\left(y_0e^{y_0-2Kt}\\right)\\right)^2}\\right],\\quad y_0=\\frac{2}{\\sqrt{p_0}}-1",
+      "formula_plain": "F = [1 − 4/(1+W₀(y₀·e^(y₀−2Kt)))²] / (1−p₀),   y₀ = 2/√p₀ − 1",
+      "formula_js": "y0=2/Math.sqrt(p0)-1; y=lambertW0(y0*Math.exp(y0-2*K*t)); F=(1-4/Math.pow(1+y,2))/(1-p0)",
+      "needs": [
+        "lambertW0"
+      ],
+      "t_final": "(y0 + ln(y0) - 1)/(2K)"
+    },
+    {
+      "id": "wires",
+      "name": "Nanowires",
+      "morphology": "cylindrical skeleton",
+      "sigma": "sqrt(p*(1-p))",
+      "param": {
+        "name": "K",
+        "units": "1/h"
+      },
+      "formula_latex": "F(t)=\\frac{1}{1-p_0}\\frac{u^2}{1+u^2},\\quad u=\\sqrt{\\frac{1-p_0}{p_0}}-\\frac{Kt}{2}",
+      "formula_plain": "F = [u²/(1+u²)] / (1−p₀),   u = √((1−p₀)/p₀) − Kt/2",
+      "formula_js": "u=Math.max(Math.sqrt((1-p0)/p0)-K*t/2,0); F=(u*u/(1+u*u))/(1-p0)",
+      "needs": [],
+      "t_final": "2*sqrt((1-p0)/p0)/K"
+    },
+    {
+      "id": "dots",
+      "name": "Nanodots",
+      "morphology": "spherical residual nodes",
+      "sigma": "p^(1/3)*(1-p)^(2/3)",
+      "param": {
+        "name": "K",
+        "units": "1/h"
+      },
+      "formula_latex": "F(t)=\\frac{1}{1-p_0}\\frac{v^3}{1+v^3},\\quad v=\\left(\\frac{1-p_0}{p_0}\\right)^{1/3}-\\frac{Kt}{3}",
+      "formula_plain": "F = [v³/(1+v³)] / (1−p₀),   v = ((1−p₀)/p₀)^(1/3) − Kt/3",
+      "formula_js": "v=Math.max(Math.cbrt((1-p0)/p0)-K*t/3,0); F=(v*v*v/(1+v*v*v))/(1-p0)",
+      "needs": [],
+      "t_final": "3*cbrt((1-p0)/p0)/K"
+    },
+    {
+      "id": "fragmentation",
+      "name": "Fragmentation",
+      "morphology": "skeleton breaking into fragments",
+      "sigma": "sqrt(p)*(1-sqrt(p))",
+      "param": {
+        "name": "K",
+        "units": "1/h"
+      },
+      "formula_latex": "F(t)=\\frac{1-w^2}{1-p_0},\\quad w=\\frac{1}{1+W_0\\!\\left(e^{-C-1}\\right)},\\quad C=\\ln\\frac{\\sqrt{p_0}}{1-\\sqrt{p_0}}-\\frac{1}{\\sqrt{p_0}}+\\frac{Kt}{2}",
+      "formula_plain": "F = (1−w²)/(1−p₀),   w = 1/(1+W₀(e^(−C−1))),   C = ln(√p₀/(1−√p₀)) − 1/√p₀ + Kt/2",
+      "formula_js": "C=Math.log(Math.sqrt(p0)/(1-Math.sqrt(p0)))-1/Math.sqrt(p0)+K*t/2; w=1/(1+lambertW0(Math.exp(-C-1))); F=(1-w*w)/(1-p0)",
+      "needs": [
+        "lambertW0"
+      ],
+      "t_final": null
+    },
+    {
+      "id": "slow_diffusion",
+      "name": "Slow diffusion",
+      "morphology": "shrinking particle, porosity constant",
+      "sigma": null,
+      "param": {
+        "name": "t_f",
+        "units": "h"
+      },
+      "formula_latex": "F(t)=u^3,\\quad u=\\tfrac{1}{2}+\\cos\\!\\left(\\frac{2\\pi-\\arccos\\!\\left(2t/t_f-1\\right)}{3}\\right)",
+      "formula_plain": "F = u³,   u = ½ + cos[(2π − arccos(2t/t_f − 1))/3]",
+      "formula_js": "x=Math.min(Math.max(2*t/tf-1,-1),1); u=0.5+Math.cos((2*Math.PI-Math.acos(x))/3); F=(t>=tf)?0:u*u*u",
+      "needs": [],
+      "t_final": "t_f",
+      "note": "Does not use p0. Diffusion-limited regime, single parameter."
+    }
+  ],
+  "ui_hints": {
+    "model_selector": true,
+    "param_slider": {
+      "enabled": true,
+      "scale": "log",
+      "range_factor": 10,
+      "note": "Slider multiplies/divides the fitted parameter by up to range_factor."
+    },
+    "default_model": "fragmentation",
+    "show_r2": true
+  },
+  "dataset_id": "carbonization_kovalainen",
+  "title": "Carbonization and hydrocarbonization in particle dissolution",
+  "factor": {
+    "name": "Surface modification",
+    "symbol": "",
+    "units": "",
+    "description": "Comparison of differently modified porous silicon samples.",
+    "effect": "Curves are one-parameter limiting-model fits; their morphology is a model assumption."
+  },
+  "source": {
+    "citation": "Kovalainen et al., Eur. J. Pharm. Biopharm. 122 (2018) 113–125",
+    "figure": "Fig. 2",
+    "reference_label": "Kovalainen et al.",
+    "doi": "10.1016/j.ejpb.2017.10.014",
+    "digitized": true,
+    "note": "Digitized dissolved silicon was converted to remaining fraction as F = 1 − C/50 mg L⁻¹; sampling losses ignored. Days converted to hours. The fitting routine removes one negative-time TCPSi point and clips fractions to [0,1]. Porosities estimated from reported pore volume with Si density 2.33 g cm⁻³. UnTHCPSi fits are poor (fragmentation R² = −1.266); derived stabilization factors are highly uncertain."
+  },
+  "conditions": {
+    "medium": null,
+    "temperature_C": null,
+    "pH": null,
+    "assay": "Remaining Si fraction estimated from dissolved silicon",
+    "time_units": "h",
+    "hydrodynamics": null
+  },
+  "axes": {
+    "x": {
+      "label": "Time",
+      "units": "h"
+    },
+    "y": {
+      "label": "Remaining Si fraction",
+      "units": "-",
+      "min": 0,
+      "max": 1
+    }
+  },
+  "series": [
+    {
+      "id": "sample_0",
+      "label": "TCPSi",
+      "level": null,
+      "porosity": 0.7229609929078015,
+      "style": {
+        "color": "#888888",
+        "marker": "s",
+        "marker_size": 9,
+        "line_width": 2.6
+      },
+      "data": [
+        {
+          "t": 26.6916,
+          "F": 0.9594542
+        },
+        {
+          "t": 171.140184,
+          "F": 0.93450292
+        },
+        {
+          "t": 339.140184,
+          "F": 0.9220273
+        },
+        {
+          "t": 510.280368,
+          "F": 0.87680312
+        },
+        {
+          "t": 676.710288,
+          "F": 0.82066276
+        },
+        {
+          "t": 1347.1401839999999,
+          "F": 0.36218324
+        }
+      ],
+      "fits": {
+        "walls": {
+          "param": 0.0001465925024187074,
+          "r2": 0.9104274349715915,
+          "param_name": "K"
+        },
+        "wires": {
+          "param": 0.000347109210782587,
+          "r2": 0.8767933942082569,
+          "param_name": "K"
+        },
+        "dots": {
+          "param": 0.00042516383056195623,
+          "r2": 0.8587568588456201,
+          "param_name": "K"
+        },
+        "fragmentation": {
+          "param": 0.0013583631209792592,
+          "r2": 0.8288152407797386,
+          "param_name": "K"
+        },
+        "slow_diffusion": {
+          "param": 23036.524367990707,
+          "r2": 0.5609160676324807,
+          "param_name": "t_f"
+        }
+      }
+    },
+    {
+      "id": "sample_1",
+      "label": "UnTHCPSi",
+      "level": null,
+      "porosity": 0.73162287646601,
+      "style": {
+        "color": "#009E73",
+        "marker": "^",
+        "marker_size": 9,
+        "line_width": 2.6
+      },
+      "data": [
+        {
+          "t": 0,
+          "F": 1
+        },
+        {
+          "t": 25.121496,
+          "F": 0.96881092
+        },
+        {
+          "t": 171.140184,
+          "F": 0.97816764
+        },
+        {
+          "t": 337.570104,
+          "F": 0.97660818
+        },
+        {
+          "t": 505.570104,
+          "F": 0.96101364
+        },
+        {
+          "t": 673.570104,
+          "F": 0.96881092
+        },
+        {
+          "t": 1348.710288,
+          "F": 0.97037038
+        }
+      ],
+      "fits": {
+        "walls": {
+          "param": 1.2910079430354731e-05,
+          "r2": -1.2921436503786148,
+          "param_name": "K"
+        },
+        "wires": {
+          "param": 2.8812420792491415e-05,
+          "r2": -1.2820092398738296,
+          "param_name": "K"
+        },
+        "dots": {
+          "param": 3.4266143720430725e-05,
+          "r2": -1.2757494007077392,
+          "param_name": "K"
+        },
+        "fragmentation": {
+          "param": 0.00010485253203784635,
+          "r2": -1.2658896549395382,
+          "param_name": "K"
+        },
+        "slow_diffusion": {
+          "param": 1078968.217186117,
+          "r2": -0.7806773273021081,
+          "param_name": "t_f"
+        }
+      }
+    },
+    {
+      "id": "sample_2",
+      "label": "TOPSi",
+      "level": null,
+      "porosity": 0.7332906598389075,
+      "style": {
+        "color": "#D55E00",
+        "marker": "o",
+        "marker_size": 9,
+        "line_width": 2.6
+      },
+      "data": [
+        {
+          "t": 1.5701040000000002,
+          "F": 0.99844054
+        },
+        {
+          "t": 23.551392,
+          "F": 0.9079922
+        },
+        {
+          "t": 50.242992,
+          "F": 0.80662768
+        },
+        {
+          "t": 72.22430399999999,
+          "F": 0.7068226200000001
+        },
+        {
+          "t": 119.327112,
+          "F": 0.54463938
+        },
+        {
+          "t": 168,
+          "F": 0.51500974
+        },
+        {
+          "t": 339.140184,
+          "F": 0.42612085999999993
+        }
+      ],
+      "fits": {
+        "walls": {
+          "param": 0.0007097632665571281,
+          "r2": 0.534847416119598,
+          "param_name": "K"
+        },
+        "wires": {
+          "param": 0.0020132959678332268,
+          "r2": 0.684163857644823,
+          "param_name": "K"
+        },
+        "dots": {
+          "param": 0.0026729203142126165,
+          "r2": 0.7465471151133146,
+          "param_name": "K"
+        },
+        "fragmentation": {
+          "param": 0.009667705038408587,
+          "r2": 0.8327644943620967,
+          "param_name": "K"
+        },
+        "slow_diffusion": {
+          "param": 2043.4080183984606,
+          "r2": 0.9223511320442869,
+          "param_name": "t_f"
+        }
+      }
+    }
+  ]
+}

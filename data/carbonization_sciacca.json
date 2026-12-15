@@ -1,0 +1,627 @@
+{
+  "schema_version": "1.0",
+  "models": [
+    {
+      "id": "walls",
+      "name": "Cellular walls",
+      "morphology": "thin walls between pores",
+      "sigma": "2*sqrt(p) - p",
+      "param": {
+        "name": "K",
+        "units": "1/h"
+      },
+      "formula_latex": "F(t)=\\frac{1}{1-p_0}\\left[1-\\frac{4}{\\left(1+W_0\\!\\left(y_0e^{y_0-2Kt}\\right)\\right)^2}\\right],\\quad y_0=\\frac{2}{\\sqrt{p_0}}-1",
+      "formula_plain": "F = [1 − 4/(1+W₀(y₀·e^(y₀−2Kt)))²] / (1−p₀),   y₀ = 2/√p₀ − 1",
+      "formula_js": "y0=2/Math.sqrt(p0)-1; y=lambertW0(y0*Math.exp(y0-2*K*t)); F=(1-4/Math.pow(1+y,2))/(1-p0)",
+      "needs": [
+        "lambertW0"
+      ],
+      "t_final": "(y0 + ln(y0) - 1)/(2K)"
+    },
+    {
+      "id": "wires",
+      "name": "Nanowires",
+      "morphology": "cylindrical skeleton",
+      "sigma": "sqrt(p*(1-p))",
+      "param": {
+        "name": "K",
+        "units": "1/h"
+      },
+      "formula_latex": "F(t)=\\frac{1}{1-p_0}\\frac{u^2}{1+u^2},\\quad u=\\sqrt{\\frac{1-p_0}{p_0}}-\\frac{Kt}{2}",
+      "formula_plain": "F = [u²/(1+u²)] / (1−p₀),   u = √((1−p₀)/p₀) − Kt/2",
+      "formula_js": "u=Math.max(Math.sqrt((1-p0)/p0)-K*t/2,0); F=(u*u/(1+u*u))/(1-p0)",
+      "needs": [],
+      "t_final": "2*sqrt((1-p0)/p0)/K"
+    },
+    {
+      "id": "dots",
+      "name": "Nanodots",
+      "morphology": "spherical residual nodes",
+      "sigma": "p^(1/3)*(1-p)^(2/3)",
+      "param": {
+        "name": "K",
+        "units": "1/h"
+      },
+      "formula_latex": "F(t)=\\frac{1}{1-p_0}\\frac{v^3}{1+v^3},\\quad v=\\left(\\frac{1-p_0}{p_0}\\right)^{1/3}-\\frac{Kt}{3}",
+      "formula_plain": "F = [v³/(1+v³)] / (1−p₀),   v = ((1−p₀)/p₀)^(1/3) − Kt/3",
+      "formula_js": "v=Math.max(Math.cbrt((1-p0)/p0)-K*t/3,0); F=(v*v*v/(1+v*v*v))/(1-p0)",
+      "needs": [],
+      "t_final": "3*cbrt((1-p0)/p0)/K"
+    },
+    {
+      "id": "fragmentation",
+      "name": "Fragmentation",
+      "morphology": "skeleton breaking into fragments",
+      "sigma": "sqrt(p)*(1-sqrt(p))",
+      "param": {
+        "name": "K",
+        "units": "1/h"
+      },
+      "formula_latex": "F(t)=\\frac{1-w^2}{1-p_0},\\quad w=\\frac{1}{1+W_0\\!\\left(e^{-C-1}\\right)},\\quad C=\\ln\\frac{\\sqrt{p_0}}{1-\\sqrt{p_0}}-\\frac{1}{\\sqrt{p_0}}+\\frac{Kt}{2}",
+      "formula_plain": "F = (1−w²)/(1−p₀),   w = 1/(1+W₀(e^(−C−1))),   C = ln(√p₀/(1−√p₀)) − 1/√p₀ + Kt/2",
+      "formula_js": "C=Math.log(Math.sqrt(p0)/(1-Math.sqrt(p0)))-1/Math.sqrt(p0)+K*t/2; w=1/(1+lambertW0(Math.exp(-C-1))); F=(1-w*w)/(1-p0)",
+      "needs": [
+        "lambertW0"
+      ],
+      "t_final": null
+    },
+    {
+      "id": "slow_diffusion",
+      "name": "Slow diffusion",
+      "morphology": "shrinking particle, porosity constant",
+      "sigma": null,
+      "param": {
+        "name": "t_f",
+        "units": "h"
+      },
+      "formula_latex": "F(t)=u^3,\\quad u=\\tfrac{1}{2}+\\cos\\!\\left(\\frac{2\\pi-\\arccos\\!\\left(2t/t_f-1\\right)}{3}\\right)",
+      "formula_plain": "F = u³,   u = ½ + cos[(2π − arccos(2t/t_f − 1))/3]",
+      "formula_js": "x=Math.min(Math.max(2*t/tf-1,-1),1); u=0.5+Math.cos((2*Math.PI-Math.acos(x))/3); F=(t>=tf)?0:u*u*u",
+      "needs": [],
+      "t_final": "t_f",
+      "note": "Does not use p0. Diffusion-limited regime, single parameter."
+    }
+  ],
+  "ui_hints": {
+    "model_selector": true,
+    "param_slider": {
+      "enabled": true,
+      "scale": "log",
+      "range_factor": 10,
+      "note": "Slider multiplies/divides the fitted parameter by up to range_factor."
+    },
+    "default_model": "fragmentation",
+    "show_r2": true
+  },
+  "dataset_id": "carbonization_sciacca",
+  "title": "Surface modification of carbonized porous silicon films",
+  "factor": {
+    "name": "Surface modification",
+    "symbol": "",
+    "units": "",
+    "description": "Comparison of differently modified porous silicon samples.",
+    "effect": "Curves are one-parameter limiting-model fits; their morphology is a model assumption."
+  },
+  "source": {
+    "citation": "Sciacca et al., Dalton Trans. 39 (2010) 10847–10853",
+    "figure": "Fig. 3",
+    "reference_label": "Sciacca et al.",
+    "doi": "10.1039/c0dt00936a",
+    "digitized": true,
+    "note": "Digitized optical response was converted via a Bruggeman approximation to estimated remaining framework fraction; it is not a direct measurement of remaining silicon mass. Seconds converted to hours; fitting routine clips values to [0,1]. Initial porosity 0.64 is assumed. The Sebacic PSi fragmentation fit is weak (R² = 0.445)."
+  },
+  "conditions": {
+    "medium": null,
+    "temperature_C": null,
+    "pH": null,
+    "assay": "Estimated remaining framework fraction from optical signal",
+    "time_units": "h",
+    "hydrodynamics": null
+  },
+  "axes": {
+    "x": {
+      "label": "Time",
+      "units": "h"
+    },
+    "y": {
+      "label": "Estimated remaining framework fraction",
+      "units": "-",
+      "min": 0,
+      "max": 1
+    }
+  },
+  "series": [
+    {
+      "id": "sample_0",
+      "label": "TCPSi",
+      "level": null,
+      "porosity": 0.64,
+      "style": {
+        "color": "#888888",
+        "marker": "s",
+        "marker_size": 9,
+        "line_width": 2.6
+      },
+      "data": [
+        {
+          "t": 0.030021113888888888,
+          "F": 1
+        },
+        {
+          "t": 0.12470308777777778,
+          "F": 0.999817391982083
+        },
+        {
+          "t": 0.22169437833333336,
+          "F": 0.9995738706917139
+        },
+        {
+          "t": 0.31637635249999996,
+          "F": 0.9994521259400517
+        },
+        {
+          "t": 0.40874901027777777,
+          "F": 0.9992694679015827
+        },
+        {
+          "t": 0.5034309844444445,
+          "F": 0.999117256800734
+        },
+        {
+          "t": 0.600422275,
+          "F": 0.9989650392246903
+        },
+        {
+          "t": 0.6927949327777777,
+          "F": 0.9987519193124346
+        },
+        {
+          "t": 0.7920955397222222,
+          "F": 0.9985387866917692
+        },
+        {
+          "t": 0.8821588808333334,
+          "F": 0.9984778861637991
+        },
+        {
+          "t": 0.9837688044444445,
+          "F": 0.998295200454525
+        },
+        {
+          "t": 1.078450778611111,
+          "F": 0.9982342957714236
+        },
+        {
+          "t": 1.1777513855555557,
+          "F": 0.9981125053945862
+        },
+        {
+          "t": 1.2747426761111111,
+          "F": 0.9980211322477485
+        },
+        {
+          "t": 1.3671153338888888,
+          "F": 0.9978993345922071
+        },
+        {
+          "t": 1.4617973080555555,
+          "F": 0.9978079559826225
+        },
+        {
+          "t": 1.5587885986111112,
+          "F": 0.9977775106654884
+        },
+        {
+          "t": 1.6511612563888889,
+          "F": 0.997625235956007
+        },
+        {
+          "t": 1.7481525469444446,
+          "F": 0.9974729547369137
+        },
+        {
+          "t": 1.8405252044444445,
+          "F": 0.9974120360033463
+        },
+        {
+          "t": 1.9398258116666665,
+          "F": 0.9973511162273014
+        }
+      ],
+      "fits": {
+        "walls": {
+          "param": 0.0008806331041088021,
+          "r2": 0.9665607450468315,
+          "param_name": "K"
+        },
+        "wires": {
+          "param": 0.0017619096023924518,
+          "r2": 0.966628419451766,
+          "param_name": "K"
+        },
+        "dots": {
+          "param": 0.0019398221972283945,
+          "r2": 0.9666846550843063,
+          "param_name": "K"
+        },
+        "fragmentation": {
+          "param": 0.005289587951380481,
+          "r2": 0.966763330167091,
+          "param_name": "K"
+        },
+        "slow_diffusion": {
+          "param": 1551.8606303280446,
+          "r2": -2674.7729197419344,
+          "param_name": "t_f"
+        }
+      }
+    },
+    {
+      "id": "sample_1",
+      "label": "Sebacic PSi",
+      "level": null,
+      "porosity": 0.64,
+      "style": {
+        "color": "#CC79A7",
+        "marker": "v",
+        "marker_size": 9,
+        "line_width": 2.6
+      },
+      "data": [
+        {
+          "t": 0.025402480833333334,
+          "F": 0.9996043228072442
+        },
+        {
+          "t": 0.12008445499999999,
+          "F": 0.9992694679015827
+        },
+        {
+          "t": 0.21245711277777776,
+          "F": 0.9990259314528064
+        },
+        {
+          "t": 0.3117577197222222,
+          "F": 0.9987214820466883
+        },
+        {
+          "t": 0.39720242805555556,
+          "F": 0.9985083476103149
+        },
+        {
+          "t": 0.4941937186111111,
+          "F": 0.9985083476103149
+        },
+        {
+          "t": 0.5865663763888889,
+          "F": 0.9983561040984115
+        },
+        {
+          "t": 0.6835576669444444,
+          "F": 0.9982647592963715
+        },
+        {
+          "t": 0.7713116916666667,
+          "F": 0.9980515975928709
+        },
+        {
+          "t": 0.8659936658333334,
+          "F": 0.9979906887510424
+        },
+        {
+          "t": 0.9583663236111112,
+          "F": 0.9978993345922071
+        },
+        {
+          "t": 1.0507389813888888,
+          "F": 0.9979297788688742
+        },
+        {
+          "t": 1.1477302719444444,
+          "F": 0.9977470650882613
+        },
+        {
+          "t": 1.2354842966666666,
+          "F": 0.9976556825742643
+        },
+        {
+          "t": 1.3417128530555555,
+          "F": 0.997625235956007
+        },
+        {
+          "t": 1.4248482450000002,
+          "F": 0.997625235956007
+        },
+        {
+          "t": 1.5102929533333334,
+          "F": 0.9975338724282286
+        },
+        {
+          "t": 1.6211401425,
+          "F": 0.9974729547369137
+        },
+        {
+          "t": 1.7135128002777777,
+          "F": 0.9973511162273014
+        },
+        {
+          "t": 1.7989575086111111,
+          "F": 0.9973511162273014
+        },
+        {
+          "t": 1.8959487991666666,
+          "F": 0.9972901954085535
+        }
+      ],
+      "fits": {
+        "walls": {
+          "param": 0.0010306096488838126,
+          "r2": 0.4435207937757948,
+          "param_name": "K"
+        },
+        "wires": {
+          "param": 0.002062140802711991,
+          "r2": 0.4439502914187956,
+          "param_name": "K"
+        },
+        "dots": {
+          "param": 0.0022705237896257485,
+          "r2": 0.44430740764269483,
+          "param_name": "K"
+        },
+        "fragmentation": {
+          "param": 0.006191949878781258,
+          "r2": 0.4448074376746224,
+          "param_name": "K"
+        },
+        "slow_diffusion": {
+          "param": 1516.7590207579262,
+          "r2": -4100.138348734881,
+          "param_name": "t_f"
+        }
+      }
+    },
+    {
+      "id": "sample_2",
+      "label": "UnPSi",
+      "level": null,
+      "porosity": 0.64,
+      "style": {
+        "color": "#0072B2",
+        "marker": "D",
+        "marker_size": 9,
+        "line_width": 2.6
+      },
+      "data": [
+        {
+          "t": 0.025402480833333334,
+          "F": 0.9997565132104548
+        },
+        {
+          "t": 0.11084718916666668,
+          "F": 0.9983561040984115
+        },
+        {
+          "t": 0.19860121416666668,
+          "F": 0.9973511162273014
+        },
+        {
+          "t": 0.29559250472222226,
+          "F": 0.9967723594925616
+        },
+        {
+          "t": 0.38103721305555555,
+          "F": 0.9959193003822248
+        },
+        {
+          "t": 0.47110055416666663,
+          "F": 0.9953403100625852
+        },
+        {
+          "t": 0.5634732119444444,
+          "F": 0.9948526820775658
+        },
+        {
+          "t": 0.6512272366666667,
+          "F": 0.9940296377868111
+        },
+        {
+          "t": 0.7412905780555555,
+          "F": 0.9932063791042532
+        },
+        {
+          "t": 0.8290446027777778,
+          "F": 0.9925659630382492
+        },
+        {
+          "t": 0.9214172605555556,
+          "F": 0.9919559258614444
+        },
+        {
+          "t": 1.006861968888889,
+          "F": 0.9914678063331943
+        },
+        {
+          "t": 1.09692531,
+          "F": 0.9908575777196835
+        },
+        {
+          "t": 1.1869886513888888,
+          "F": 0.9903693047419857
+        },
+        {
+          "t": 1.2770519925000001,
+          "F": 0.9900030606732181
+        },
+        {
+          "t": 1.3671153338888888,
+          "F": 0.9895452069556108
+        },
+        {
+          "t": 1.4594879916666665,
+          "F": 0.9892399376609599
+        },
+        {
+          "t": 1.5680258644444445,
+          "F": 0.9886293185836277
+        }
+      ],
+      "fits": {
+        "walls": {
+          "param": 0.004713495977767464,
+          "r2": 0.9477764003141425,
+          "param_name": "K"
+        },
+        "wires": {
+          "param": 0.009442054462964722,
+          "r2": 0.948169370151065,
+          "param_name": "K"
+        },
+        "dots": {
+          "param": 0.010406098005727081,
+          "r2": 0.9484931485221455,
+          "param_name": "K"
+        },
+        "fragmentation": {
+          "param": 0.028416431895136054,
+          "r2": 0.9489454374269289,
+          "param_name": "K"
+        },
+        "slow_diffusion": {
+          "param": 1254.4206761929472,
+          "r2": -116.59244693143208,
+          "param_name": "t_f"
+        }
+      }
+    },
+    {
+      "id": "sample_3",
+      "label": "TOPSi",
+      "level": null,
+      "porosity": 0.64,
+      "style": {
+        "color": "#D55E00",
+        "marker": "o",
+        "marker_size": 9,
+        "line_width": 2.6
+      },
+      "data": [
+        {
+          "t": 0.025402480833333334,
+          "F": 0.9983335275659354
+        },
+        {
+          "t": 0.11315650555555556,
+          "F": 0.995417268731202
+        },
+        {
+          "t": 0.20783847972222222,
+          "F": 0.9920844011860607
+        },
+        {
+          "t": 0.29790182111111113,
+          "F": 0.9875015195387038
+        },
+        {
+          "t": 0.38565584583333334,
+          "F": 0.985001407695255
+        },
+        {
+          "t": 0.4734098705555556,
+          "F": 0.983751473682037
+        },
+        {
+          "t": 0.5588545791666667,
+          "F": 0.980001251674567
+        },
+        {
+          "t": 0.6512272366666667,
+          "F": 0.9787512393269744
+        },
+        {
+          "t": 0.7435998944444445,
+          "F": 0.9750007820851653
+        },
+        {
+          "t": 0.8313539191666667,
+          "F": 0.9737506912616797
+        },
+        {
+          "t": 0.9260358933333334,
+          "F": 0.9729171856206932
+        },
+        {
+          "t": 1.0137899180555556,
+          "F": 0.9699999983608296
+        },
+        {
+          "t": 1.1015439430555556,
+          "F": 0.966666068601469
+        },
+        {
+          "t": 1.1939166005555555,
+          "F": 0.9629150411237892
+        },
+        {
+          "t": 1.2862892583333334,
+          "F": 0.9624983838236891
+        },
+        {
+          "t": 1.3763525997222223,
+          "F": 0.9620817243335724
+        },
+        {
+          "t": 1.4617973080555555,
+          "F": 0.9612480961930544
+        },
+        {
+          "t": 1.5541699655555554,
+          "F": 0.9574968122913555
+        },
+        {
+          "t": 1.6465426233333333,
+          "F": 0.9545790577299417
+        },
+        {
+          "t": 1.738915281111111,
+          "F": 0.9545790577299417
+        },
+        {
+          "t": 1.8220506730555555,
+          "F": 0.951661195485166
+        },
+        {
+          "t": 1.9074953813888889,
+          "F": 0.9495769854097378
+        }
+      ],
+      "fits": {
+        "walls": {
+          "param": 0.016253668419065344,
+          "r2": 0.9605496059715227,
+          "param_name": "K"
+        },
+        "wires": {
+          "param": 0.03273205988252248,
+          "r2": 0.9619189728599736,
+          "param_name": "K"
+        },
+        "dots": {
+          "param": 0.03622975342978109,
+          "r2": 0.9630039865033466,
+          "param_name": "K"
+        },
+        "fragmentation": {
+          "param": 0.09953795365399315,
+          "r2": 0.9645028416291133,
+          "param_name": "K"
+        },
+        "slow_diffusion": {
+          "param": 1525.9962864225763,
+          "r2": 0.24586480917147446,
+          "param_name": "t_f"
+        }
+      }
+    }
+  ]
+}

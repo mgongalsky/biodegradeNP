@@ -35,6 +35,21 @@
   @keyframes bootWash { 0% { opacity:1; } 100% { opacity:0; } }
   @keyframes glyph { 0% { opacity:0; letter-spacing:0.5em; filter:blur(4px); }
     100% { opacity:1; letter-spacing:0.18em; filter:none; } }
+  .plot-area { position:relative; width:100%; aspect-ratio:16 / 6; }
+  .plot-layout { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:10px; }
+  .plot-layout.labeled { grid-template-columns:auto auto minmax(0,1fr); }
+  .plot-layout.labeled > :first-child { contain:size; width:2lh; align-content:center; text-wrap:balance; }
+  .plot-ticks {
+    display:flex; flex-direction:column; justify-content:space-between;
+    font:400 10.5px/0 'JetBrains Mono',monospace; text-align:right; color:oklch(0.56 0.02 220);
+  }
+  /* Share the first grid row with the y ticks, keeping x labels below it. */
+  .plot-body { display:contents; }
+  .plot-body > * { grid-column:-2 / -1; }
+  @media (max-width: 760px) {
+    .split-layout { grid-template-columns:minmax(0,1fr) !important; }
+    .model-matrix { grid-column:1 / -1 !important; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
   }
@@ -45,7 +60,7 @@
 <div style="min-height:100vh;background:#080b10;background-image:radial-gradient(900px 520px at 78% -8%, oklch(0.45 0.13 210 / 0.30), transparent 62%), linear-gradient(oklch(1 0 0 / 0.028) 1px, transparent 1px), linear-gradient(90deg, oklch(1 0 0 / 0.028) 1px, transparent 1px);background-size:auto, 56px 56px, 56px 56px;background-attachment:fixed;color:oklch(0.93 0.01 220);font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;line-height:1.55;">
 
   <header style="position:sticky;top:0;z-index:20;background:oklch(0.16 0.02 220 / 0.80);backdrop-filter:blur(10px);border-bottom:1px solid oklch(0.82 0.10 210 / 0.16);">
-    <div style="max-width:1220px;margin:0 auto;padding:0 clamp(16px,4vw,32px);min-height:68px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;">
+    <div style="max-width:1800px;margin:0 auto;padding:0 clamp(16px,4vw,32px);min-height:68px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;">
       <div style="display:flex;align-items:center;gap:11px;flex-shrink:0;">
         <div style="width:20px;height:20px;border:1px solid oklch(0.82 0.13 200);border-radius:50%;box-shadow:0 0 14px oklch(0.82 0.13 200 / 0.55), inset 0 0 8px oklch(0.82 0.13 200 / 0.4);animation:pulseRing 3.2s ease-in-out infinite;"></div>
         <span style="font:500 12px 'JetBrains Mono',monospace;letter-spacing:0.18em;text-transform:uppercase;color:oklch(0.86 0.05 210);white-space:nowrap;animation:glyph 900ms cubic-bezier(0.2,0.7,0.2,1) 320ms both;">porous - Si / degradation</span>
@@ -76,7 +91,7 @@
 
   <!-- ============ HOME ============ -->
   <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
-  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1220px;margin:0 auto;padding:clamp(48px,8vw,92px) clamp(16px,4vw,32px) 88px;">
+  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1800px;margin:0 auto;padding:clamp(48px,8vw,92px) clamp(16px,4vw,32px) 88px;">
     <div style="max-width:860px;">
       <div style="display:inline-flex;align-items:center;gap:10px;border:1px solid oklch(0.82 0.13 200 / 0.35);border-radius:999px;padding:6px 14px;font:400 11.5px 'JetBrains Mono',monospace;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.82 0.10 200);margin-bottom:26px;;animation:rise 520ms cubic-bezier(0.2,0.7,0.2,1) 380ms both">
         <span style="width:5px;height:5px;border-radius:50%;background:oklch(0.82 0.15 200);box-shadow:0 0 8px oklch(0.82 0.15 200);"></span>
@@ -100,7 +115,7 @@
       </sc-for>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:18px;;animation:rise 700ms cubic-bezier(0.2,0.7,0.2,1) 860ms both">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr));gap:18px;;animation:rise 700ms cubic-bezier(0.2,0.7,0.2,1) 860ms both">
       <sc-for list="{{ entryCards }}" as="c" hint-placeholder-count="4">
         <button onClick="{{ c.go }}" style="position:relative;text-align:left;border:1px solid oklch(0.82 0.10 210 / 0.18);background:linear-gradient(180deg, oklch(0.30 0.03 220 / 0.30), oklch(0.20 0.02 230 / 0.14));border-radius:3px;padding:24px 22px;min-height:216px;display:flex;flex-direction:column;gap:11px;overflow:hidden;cursor:pointer;transition:border-color 140ms, transform 140ms;" style-hover="border-color:oklch(0.82 0.13 200 / 0.6);transform:translateY(-2px);">
           <span style="position:absolute;top:0;left:0;width:34px;height:1px;background:oklch(0.86 0.13 200);"></span>
@@ -130,7 +145,7 @@
 
   <!-- ============ THEORY ============ -->
   <sc-if value="{{ isTheory }}" hint-placeholder-val="{{ false }}">
-  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1320px;margin:0 auto;padding:clamp(20px,3vw,32px) clamp(16px,4vw,32px) 80px;">
+  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1800px;margin:0 auto;padding:clamp(20px,3vw,32px) clamp(16px,4vw,32px) 80px;">
     <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:6px;">
       <div style="font:400 11px 'JetBrains Mono',monospace;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.72 0.10 200);">02 / Theory</div>
       <div style="font:400 12px 'JetBrains Mono',monospace;color:oklch(0.58 0.02 220);">from the chapter, split into four independent parts</div>
@@ -159,7 +174,7 @@
     </div>
 
     <sc-if value="{{ th.isGeneral }}" hint-placeholder-val="{{ true }}">
-    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:26px;align-items:start;">
+    <div class="split-layout" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:26px;align-items:start;">
       <div>
         <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:oklch(0.86 0.03 210);text-wrap:pretty;">Biodegradation is treated as two coupled local processes: dissolution of the silicon skeleton, and diffusion of the resulting silicic acid through the pore liquid. Everything else on this site — the five morphologies, both limiting solutions, the fitted rate constants — follows from the single system below.</p>
 
@@ -254,18 +269,18 @@
         <span style="font:400 11.5px 'JetBrains Mono',monospace;color:oklch(0.66 0.02 220);white-space:nowrap;">{{ th.selMeta }}</span>
       </div>
 
-      <div style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,1fr);gap:20px;align-items:start;">
+      <div class="split-layout" style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,1fr);gap:20px;align-items:start;">
         <div style="border:1px solid oklch(0.82 0.10 210 / 0.18);background:oklch(0.22 0.02 230 / 0.32);border-radius:3px;padding:16px 18px 12px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;">
             <span style="font:400 10.5px 'JetBrains Mono',monospace;letter-spacing:0.14em;color:oklch(0.64 0.10 200);white-space:nowrap;">σ(p), NORMALISED TO PEAK</span>
             <span style="font:400 11px 'JetBrains Mono',monospace;color:oklch(0.58 0.02 220);white-space:nowrap;">Fig. 2a, redrawn live</span>
           </div>
-          <div style="display:flex;gap:10px;">
-            <div style="display:flex;flex-direction:column;justify-content:space-between;height:280px;font:400 10.5px 'JetBrains Mono',monospace;color:oklch(0.56 0.02 220);text-align:right;">
+          <div class="plot-layout">
+            <div class="plot-ticks">
               <span>1.0</span><span>0.75</span><span>0.50</span><span>0.25</span><span>0</span>
             </div>
-            <div style="flex:1;min-width:0;">
-              <div style="position:relative;height:280px;border-left:1px solid oklch(0.82 0.10 210 / 0.40);border-bottom:1px solid oklch(0.82 0.10 210 / 0.40);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:20% 25%;overflow:hidden;">
+            <div class="plot-body">
+              <div class="plot-area" style="min-height:280px;border-left:1px solid oklch(0.82 0.10 210 / 0.40);border-bottom:1px solid oklch(0.82 0.10 210 / 0.40);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:20% 25%;overflow:hidden;">
                 <svg viewBox="0 0 600 300" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
                   <sc-for list="{{ th.curves }}" as="cv" hint-placeholder-count="5">
                     <path d="{{ cv.d }}" fill="none" stroke="transparent" stroke-width="14" vector-effect="non-scaling-stroke" onClick="{{ cv.pick }}" style="cursor:pointer;"></path>
@@ -421,7 +436,7 @@
 
   <!-- ============ EXAMPLES ============ -->
   <sc-if value="{{ isExamples }}" hint-placeholder-val="{{ false }}">
-  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1220px;margin:0 auto;padding:clamp(44px,7vw,68px) clamp(16px,4vw,32px) 88px;">
+  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1800px;margin:0 auto;padding:clamp(44px,7vw,68px) clamp(16px,4vw,32px) 88px;">
 
     <sc-if value="{{ noDetail }}" hint-placeholder-val="{{ true }}">
     <div>
@@ -430,8 +445,11 @@
       <p style="margin:0 0 34px;max-width:720px;font-size:17px;color:oklch(0.74 0.02 220);text-wrap:pretty;">What was measured, under what conditions, what behaviour was observed, and how the model describes it. Every record links back to its source publication.</p>
 
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px;">
-        <input value="{{ search }}" onChange="{{ onSearch }}" placeholder="Search title, material, treatment, medium, method…" style="flex:1;min-width:280px;padding:11px 14px;border:1px solid oklch(0.82 0.10 210 / 0.25);border-radius:2px;background:oklch(0.22 0.02 230 / 0.40);font-size:14.5px;color:oklch(0.93 0.01 220);outline:none;" style-focus="border-color:oklch(0.82 0.13 200);">
+        <input value="{{ search }}" onChange="{{ onSearch }}" placeholder="Search title, material, treatment, medium, method…" style="flex:1;min-width:min(280px,100%);padding:11px 14px;border:1px solid oklch(0.82 0.10 210 / 0.25);border-radius:2px;background:oklch(0.22 0.02 230 / 0.40);font-size:14.5px;color:oklch(0.93 0.01 220);outline:none;" style-focus="border-color:oklch(0.82 0.13 200);">
         <span style="font:400 12.5px 'JetBrains Mono',monospace;color:oklch(0.62 0.02 220);">{{ resultCount }}</span>
+        <sc-if value="{{ allTimeCoursesReady }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ exportAllTimeCourses }}" style="padding:5px 10px;border:1px solid oklch(0.82 0.10 210 / 0.22);background:none;border-radius:2px;cursor:pointer;white-space:nowrap;font:400 11px 'JetBrains Mono',monospace;color:oklch(0.74 0.02 220);">All literature time courses CSV</button>
+        </sc-if>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px;padding-bottom:26px;border-bottom:1px solid oklch(0.82 0.10 210 / 0.16);">
@@ -443,10 +461,10 @@
         </sc-for>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px;">
         <sc-for list="{{ shownExamples }}" as="ex" hint-placeholder-count="6">
           <button onClick="{{ ex.open }}" style="text-align:left;border:1px solid oklch(0.82 0.10 210 / 0.18);background:linear-gradient(180deg, oklch(0.30 0.03 220 / 0.26), oklch(0.20 0.02 230 / 0.12));border-radius:3px;padding:0;cursor:pointer;display:flex;flex-direction:column;overflow:hidden;transition:border-color 140ms,transform 140ms;" style-hover="border-color:oklch(0.82 0.13 200 / 0.6);transform:translateY(-2px);">
-            <div style="position:relative;height:116px;border-bottom:1px solid oklch(0.82 0.10 210 / 0.16);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:10% 25%;overflow:hidden;">
+            <div class="plot-area" style="min-height:116px;border-bottom:1px solid oklch(0.82 0.10 210 / 0.16);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:10% 25%;overflow:hidden;">
               <svg viewBox="0 0 600 300" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
                 <sc-for list="{{ ex.paths }}" as="pp" hint-placeholder-count="1">
                   <path d="{{ pp.d }}" fill="none" stroke="{{ pp.c }}" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
@@ -491,13 +509,14 @@
 
       <h1 style="margin:0 0 10px;font-size:18px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;text-wrap:pretty;">{{ live.title }}</h1>
 
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:18px;align-items:start;">
+      <div class="split-layout" style="display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:18px;align-items:start;">
 
         <div style="display:flex;flex-direction:column;gap:20px;">
 
           <div style="border:1px solid oklch(0.82 0.10 210 / 0.18);background:oklch(0.22 0.02 230 / 0.32);border-radius:3px;padding:14px 16px 12px;">
             <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:10px;flex-wrap:wrap;">
               <span style="font:400 11px 'JetBrains Mono',monospace;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.64 0.10 200);">{{ live.modelName }} · fitted curves</span>
+              <button type="button" onClick="{{ live.exportTimeCourses }}" style="padding:5px 10px;border:1px solid oklch(0.82 0.10 210 / 0.22);background:none;border-radius:2px;cursor:pointer;white-space:nowrap;font:400 11px 'JetBrains Mono',monospace;color:oklch(0.74 0.02 220);">Time courses CSV</button>
               <span style="font:400 11px 'JetBrains Mono',monospace;color:oklch(0.58 0.02 220);white-space:nowrap;">click a curve to select it</span>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
@@ -509,19 +528,16 @@
                 </button>
               </sc-for>
             </div>
-            <div style="display:flex;gap:10px;">
-              <div style="writing-mode:vertical-rl;transform:rotate(180deg);font:400 11.5px 'JetBrains Mono',monospace;letter-spacing:0.06em;color:oklch(0.62 0.02 220);text-align:center;padding:6px 0;">remaining Si fraction, <span style="font-style:italic;">F</span><sub style="font-size:0.78em;">Si</sub></div>
-              <div style="display:flex;flex-direction:column;justify-content:space-between;height:212px;font:400 10.5px 'JetBrains Mono',monospace;color:oklch(0.56 0.02 220);text-align:right;">
+            <div class="plot-layout labeled">
+              <div style="writing-mode:vertical-rl;transform:rotate(180deg);font:400 11.5px 'JetBrains Mono',monospace;letter-spacing:0.06em;color:oklch(0.62 0.02 220);text-align:center;padding:6px 0;">{{ live.yLabel }}</div>
+              <div class="plot-ticks">
                 <span>1.0</span><span>0.75</span><span>0.50</span><span>0.25</span><span>0</span>
               </div>
-              <div style="flex:1;min-width:0;">
-                <div style="position:relative;height:212px;border-left:1px solid oklch(0.82 0.10 210 / 0.40);border-bottom:1px solid oklch(0.82 0.10 210 / 0.40);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:20% 25%;overflow:hidden;">
-                  <svg viewBox="0 0 600 300" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
+              <div class="plot-body">
+                <div class="plot-area" style="min-height:212px;border-left:1px solid oklch(0.82 0.10 210 / 0.40);border-bottom:1px solid oklch(0.82 0.10 210 / 0.40);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:20% 25%;overflow:hidden;">
+                  <svg viewBox="0 0 600 300" preserveAspectRatio="none" onClick="{{ live.onCurveClick }}" style="position:absolute;inset:0;width:100%;height:100%;">
                     <sc-for list="{{ live.curves }}" as="c" hint-placeholder-count="4">
-                      <path d="{{ c.d }}" fill="none" stroke="transparent" stroke-width="16" vector-effect="non-scaling-stroke" onClick="{{ c.select }}" style="cursor:pointer;"></path>
-                    </sc-for>
-                    <sc-for list="{{ live.curves }}" as="c" hint-placeholder-count="4">
-                      <path d="{{ c.d }}" fill="none" stroke="{{ c.c }}" stroke-width="{{ c.w }}" stroke-opacity="{{ c.op }}" vector-effect="non-scaling-stroke" onClick="{{ c.select }}" style="cursor:pointer;"></path>
+                      <path d="{{ c.d }}" fill="none" stroke="{{ c.c }}" stroke-width="{{ c.w }}" stroke-opacity="{{ c.op }}" vector-effect="non-scaling-stroke" style="cursor:pointer;"></path>
                     </sc-for>
                   </svg>
                   <sc-for list="{{ live.points }}" as="p" hint-placeholder-count="26">
@@ -586,7 +602,7 @@
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:18px;margin-top:20px;align-items:start;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr));gap:18px;margin-top:20px;align-items:start;">
           <div style="border:1px solid oklch(0.82 0.10 210 / 0.18);background:oklch(0.22 0.02 230 / 0.30);border-radius:3px;padding:20px 22px;">
             <div style="font:400 11px 'JetBrains Mono',monospace;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.64 0.10 200);margin-bottom:12px;">This dataset</div>
             <p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:oklch(0.76 0.02 220);text-wrap:pretty;">{{ live.factorDesc }}</p>
@@ -611,7 +627,7 @@
             </sc-for>
           </div>
 
-          <div style="grid-column:span 2;min-width:0;border:1px solid oklch(0.82 0.10 210 / 0.18);background:oklch(0.22 0.02 230 / 0.30);border-radius:3px;padding:20px 22px;">
+          <div class="model-matrix" style="grid-column:span 2;min-width:0;overflow-x:auto;border:1px solid oklch(0.82 0.10 210 / 0.18);background:oklch(0.22 0.02 230 / 0.30);border-radius:3px;padding:20px 22px;">
             <div style="font:400 11px 'JetBrains Mono',monospace;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.64 0.10 200);margin-bottom:14px;">R² across models</div>
             <div style="display:flex;gap:6px;align-items:baseline;margin-bottom:6px;">
               <span style="flex:0 0 72px;"></span>
@@ -639,7 +655,7 @@
     <sc-if value="{{ detailPlaceholder }}" hint-placeholder-val="{{ false }}">
     <div>
       <button onClick="{{ closeDetail }}" style="background:none;border:0;padding:0;margin-bottom:24px;font:400 12.5px 'JetBrains Mono',monospace;letter-spacing:0.06em;color:oklch(0.66 0.02 220);cursor:pointer;" style-hover="color:oklch(0.82 0.13 200);">← All examples</button>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:26px;align-items:start;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:26px;align-items:start;">
         <div>
           <h1 style="margin:0 0 12px;font-size:clamp(26px,3.6vw,34px);line-height:1.14;font-weight:600;letter-spacing:-0.025em;text-wrap:pretty;">{{ detail.title }}</h1>
           <p style="margin:0 0 22px;font-size:16px;color:oklch(0.74 0.02 220);text-wrap:pretty;">{{ detail.description }}</p>
@@ -652,7 +668,7 @@
             <div style="display:flex;gap:14px;">
               <div style="writing-mode:vertical-rl;transform:rotate(180deg);font:400 11.5px 'JetBrains Mono',monospace;letter-spacing:0.06em;color:oklch(0.62 0.02 220);text-align:center;padding:6px 0;">remaining Si fraction, <span style="font-style:italic;">F</span><sub style="font-size:0.78em;">Si</sub></div>
               <div style="flex:1;">
-                <div style="position:relative;height:300px;border-left:1px solid oklch(0.82 0.10 210 / 0.40);border-bottom:1px solid oklch(0.82 0.10 210 / 0.40);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:10% 20%;overflow:hidden;">
+                <div class="plot-area" style="min-height:300px;border-left:1px solid oklch(0.82 0.10 210 / 0.40);border-bottom:1px solid oklch(0.82 0.10 210 / 0.40);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:10% 20%;overflow:hidden;">
                   <span style="position:absolute;top:0;bottom:0;width:64px;background:linear-gradient(90deg, transparent, oklch(0.82 0.13 200 / 0.10), transparent);animation:sweep 6.5s linear infinite;"></span>
                   <svg viewBox="0 0 600 300" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
                     <path d="M0,300 L25,257 L50,221 L75,190 L100,164 L125,142 L150,123 L175,107 L200,94 L225,82 L250,73 L275,65 L300,58 L350,47 L400,40 L450,34 L500,30 L550,27 L600,25" fill="none" stroke="oklch(0.80 0.14 60)" stroke-width="2" vector-effect="non-scaling-stroke"></path>
@@ -722,7 +738,7 @@
 
   <!-- ============ YOUR PARTICLE ============ -->
   <sc-if value="{{ isParticle }}" hint-placeholder-val="{{ false }}">
-  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1320px;margin:0 auto;padding:clamp(28px,4vw,44px) clamp(16px,4vw,32px) 72px;">
+  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1800px;margin:0 auto;padding:clamp(28px,4vw,44px) clamp(16px,4vw,32px) 72px;">
     <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:8px;">
       <div style="font:400 11px 'JetBrains Mono',monospace;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.72 0.10 200);">04 / Your Particle</div>
       <div style="font:400 12px 'JetBrains Mono',monospace;color:oklch(0.58 0.02 220);">all five models are fitted to every series you load</div>
@@ -730,7 +746,7 @@
     <h1 style="margin:0 0 6px;font-size:clamp(22px,2.6vw,28px);line-height:1.18;font-weight:600;letter-spacing:-0.025em;">Fit your own degradation curves</h1>
     <p style="margin:0 0 18px;max-width:900px;font-size:14px;line-height:1.5;color:oklch(0.70 0.02 220);text-wrap:pretty;">Drop a laboratory file as it is — delimiter, header and orientation are detected. Add what you know about the sample: porosity is needed for every model, surface area converts the fit into a physical flux, and diameter decides which limiting solution applies.</p>
 
-    <div style="display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr);gap:18px;align-items:start;">
+    <div class="split-layout" style="display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr);gap:18px;align-items:start;">
 
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div style="border:1px solid oklch(0.82 0.10 210 / 0.18);background:oklch(0.22 0.02 230 / 0.30);border-radius:3px;padding:16px 18px;">
@@ -830,17 +846,17 @@
                     <span>{{ m.label }}</span><span style="font-size:10.5px;color:{{ m.r2c }};">{{ m.r2 }}</span>
                   </button>
                 </sc-for>
-                <button onClick="{{ ana.setAutoModel }}" style="padding:5px 10px;border:1px solid {{ ana.autoSeg.border }};background:{{ ana.autoSeg.bg }};border-radius:2px;cursor:pointer;white-space:nowrap;font:400 11px 'JetBrains Mono',monospace;color:{{ ana.autoSeg.fg }};font-size:12px;padding:6px 12px;">Best fit</button>
+                <button onClick="{{ ana.setAutoModel }}" style="padding:5px 10px;border:1px solid {{ ana.autoSeg.border }};background:{{ ana.autoSeg.bg }};border-radius:2px;cursor:pointer;white-space:nowrap;font:400 11px 'JetBrains Mono',monospace;color:{{ ana.autoSeg.fg }};font-size:12px;padding:6px 12px;" title="Use the best-fitting model for each series">Best fit per series</button>
               </div>
-              <div style="display:flex;gap:10px;">
-                <div style="display:flex;flex-direction:column;justify-content:space-between;height:250px;font:400 10.5px 'JetBrains Mono',monospace;color:oklch(0.56 0.02 220);text-align:right;">
+              <div class="plot-layout">
+                <div class="plot-ticks">
                   <span>100%</span><span>75</span><span>50</span><span>25</span><span>0</span>
                 </div>
-                <div style="flex:1;min-width:0;">
-                  <div style="position:relative;height:250px;border-left:1px solid oklch(0.82 0.10 210 / 0.40);border-bottom:1px solid oklch(0.82 0.10 210 / 0.40);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:20% 25%;overflow:hidden;">
-                    <svg viewBox="0 0 600 300" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
+                <div class="plot-body">
+                  <div class="plot-area" style="min-height:250px;border-left:1px solid oklch(0.82 0.10 210 / 0.40);border-bottom:1px solid oklch(0.82 0.10 210 / 0.40);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:20% 25%;overflow:hidden;">
+                    <svg viewBox="0 0 600 300" preserveAspectRatio="none" onClick="{{ ana.onCurveClick }}" style="position:absolute;inset:0;width:100%;height:100%;">
                       <sc-for list="{{ ana.curves }}" as="cv" hint-placeholder-count="1">
-                        <path d="{{ cv.d }}" fill="none" stroke="{{ cv.c }}" stroke-width="{{ cv.w }}" stroke-opacity="{{ cv.op }}" vector-effect="non-scaling-stroke" onClick="{{ cv.select }}" style="cursor:pointer;"></path>
+                        <path d="{{ cv.d }}" fill="none" stroke="{{ cv.c }}" stroke-width="{{ cv.w }}" stroke-opacity="{{ cv.op }}" vector-effect="non-scaling-stroke" style="cursor:pointer;"></path>
                       </sc-for>
                     </svg>
                     <sc-for list="{{ ana.points }}" as="p" hint-placeholder-count="8">
@@ -862,7 +878,8 @@
                 <span style="color:oklch(0.70 0.02 220);">{{ ana.modelName }} · {{ ana.paramName }} = {{ ana.paramValue }}</span>
                 <span style="color:{{ ana.r2c }};">R² {{ ana.r2 }}</span>
                 <span style="flex:1;"></span>
-                <button onClick="{{ ana.exportFits }}" style="padding:5px 10px;border:1px solid oklch(0.82 0.10 210 / 0.22);background:none;border-radius:2px;cursor:pointer;white-space:nowrap;font:400 11px 'JetBrains Mono',monospace;color:oklch(0.74 0.02 220);">CSV</button>
+                <button type="button" onClick="{{ ana.exportTimeCourses }}" style="padding:5px 10px;border:1px solid oklch(0.82 0.10 210 / 0.22);background:none;border-radius:2px;cursor:pointer;white-space:nowrap;font:400 11px 'JetBrains Mono',monospace;color:oklch(0.74 0.02 220);">Time courses CSV</button>
+                <button onClick="{{ ana.exportFits }}" style="padding:5px 10px;border:1px solid oklch(0.82 0.10 210 / 0.22);background:none;border-radius:2px;cursor:pointer;white-space:nowrap;font:400 11px 'JetBrains Mono',monospace;color:oklch(0.74 0.02 220);">Fit parameters CSV</button>
                 <button onClick="{{ ana.exportJson }}" style="padding:5px 10px;border:1px solid oklch(0.82 0.10 210 / 0.22);background:none;border-radius:2px;cursor:pointer;white-space:nowrap;font:400 11px 'JetBrains Mono',monospace;color:oklch(0.74 0.02 220);">JSON</button>
               </div>
             </div>
@@ -876,7 +893,7 @@
               </sc-for>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px;align-items:start;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin-top:14px;align-items:start;">
               <div style="border:1px solid oklch(0.82 0.10 210 / 0.18);background:oklch(0.22 0.02 230 / 0.30);border-radius:3px;padding:16px 18px;">
                 <div style="font:400 10.5px 'JetBrains Mono',monospace;letter-spacing:0.14em;text-transform:uppercase;color:oklch(0.64 0.10 200);margin-bottom:8px;">Derived for the selected series</div>
                 <sc-for list="{{ ana.derived }}" as="d" hint-placeholder-count="5">
@@ -931,7 +948,7 @@
 
   <!-- ============ COOKING POT ============ -->
   <sc-if value="{{ isDesign }}" hint-placeholder-val="{{ false }}">
-  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1320px;margin:0 auto;padding:clamp(28px,4vw,44px) clamp(16px,4vw,32px) 72px;">
+  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1800px;margin:0 auto;padding:clamp(28px,4vw,44px) clamp(16px,4vw,32px) 72px;">
     <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:8px;">
       <div style="font:400 11px 'JetBrains Mono',monospace;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.72 0.10 200);">05 / Cooking Pot</div>
       <div style="font:400 12px 'JetBrains Mono',monospace;color:oklch(0.58 0.02 220);">model estimates for material design — require experimental verification</div>
@@ -939,7 +956,7 @@
     <h1 style="margin:0 0 6px;font-size:clamp(22px,2.6vw,28px);line-height:1.18;font-weight:600;letter-spacing:-0.025em;">Design a particle, read off its degradation profile</h1>
     <p style="margin:0 0 18px;max-width:900px;font-size:14px;line-height:1.5;color:oklch(0.70 0.02 220);text-wrap:pretty;">Set the material and the medium in physical terms. The rate coefficient, the transport regime and the curve follow from the chapter’s model — open Calculation details to see every intermediate value.</p>
 
-    <div style="display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr);gap:18px;align-items:start;">
+    <div class="split-layout" style="display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr);gap:18px;align-items:start;">
 
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div style="border:1px solid oklch(0.82 0.10 210 / 0.18);background:oklch(0.22 0.02 230 / 0.30);border-radius:3px;padding:16px 18px;">
@@ -1128,12 +1145,12 @@
               <button onClick="{{ cook.reset }}" style="padding:5px 10px;border:1px solid oklch(0.82 0.10 210 / 0.22);background:none;border-radius:2px;cursor:pointer;white-space:nowrap;font:400 11px 'JetBrains Mono',monospace;color:oklch(0.74 0.02 220);">Reset</button>
             </span>
           </div>
-          <div style="display:flex;gap:10px;">
-            <div style="display:flex;flex-direction:column;justify-content:space-between;height:250px;font:400 10.5px 'JetBrains Mono',monospace;color:oklch(0.56 0.02 220);text-align:right;">
+          <div class="plot-layout">
+            <div class="plot-ticks">
               <span>100%</span><span>75</span><span>50</span><span>25</span><span>0</span>
             </div>
-            <div style="flex:1;min-width:0;">
-              <div style="position:relative;height:250px;border-left:1px solid oklch(0.82 0.10 210 / 0.40);border-bottom:1px solid oklch(0.82 0.10 210 / 0.40);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:20% 25%;overflow:hidden;">
+            <div class="plot-body">
+              <div class="plot-area" style="min-height:250px;border-left:1px solid oklch(0.82 0.10 210 / 0.40);border-bottom:1px solid oklch(0.82 0.10 210 / 0.40);background-image:linear-gradient(oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.10 210 / 0.07) 1px, transparent 1px);background-size:20% 25%;overflow:hidden;">
                 <svg viewBox="0 0 600 300" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
                   <sc-for list="{{ cook.curves }}" as="cv" hint-placeholder-count="1">
                     <path d="{{ cv.d }}" fill="none" stroke="{{ cv.c }}" stroke-width="{{ cv.w }}" stroke-dasharray="{{ cv.dash }}" vector-effect="non-scaling-stroke"></path>
@@ -1241,7 +1258,7 @@
 
   <!-- ============ CONTRIBUTORS ============ -->
   <sc-if value="{{ isCredits }}" hint-placeholder-val="{{ false }}">
-  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1220px;margin:0 auto;padding:clamp(40px,6vw,64px) clamp(16px,4vw,32px) 88px;">
+  <main style="animation:rise 420ms cubic-bezier(0.2,0.7,0.2,1) both;max-width:1800px;margin:0 auto;padding:clamp(40px,6vw,64px) clamp(16px,4vw,32px) 88px;">
     <div style="max-width:760px;">
       <div style="font:400 11px 'JetBrains Mono',monospace;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.72 0.10 200);margin-bottom:10px;">Contributors</div>
       <h1 style="margin:0 0 26px;font-size:clamp(22px,2.6vw,28px);line-height:1.18;font-weight:600;letter-spacing:-0.025em;">Who made this, and what it builds on</h1>
@@ -1260,7 +1277,7 @@
   </sc-if>
 
   <footer style="border-top:1px solid oklch(0.82 0.10 210 / 0.16);background:oklch(0.16 0.02 220 / 0.6);">
-    <div style="max-width:1220px;margin:0 auto;padding:26px clamp(16px,4vw,32px);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:baseline;font-size:13.5px;color:oklch(0.64 0.02 220);">
+    <div style="max-width:1800px;margin:0 auto;padding:26px clamp(16px,4vw,32px);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:baseline;font-size:13.5px;color:oklch(0.64 0.02 220);">
       <span>Interactive companion to the book chapter “Biodegradation model of porous silicon nanoparticles”.</span>
       <span style="font:400 12px 'JetBrains Mono',monospace;letter-spacing:0.06em;">Handbook of Porous Silicon</span>
     </div>
@@ -1280,7 +1297,7 @@ class Component extends DCLogic {
     ["chiappini_pore_size", "pore_size_fixed_porosity", "morphology", "peg_coating", "silica_shell",
       "dextran_coating", "drug_loading", "annealing_time", "oxidation_temperature", "ph_psi",
       "agitation", "reactive_oxygen", "temperature_silica", "ph_silica", "np_loading",
-      "loading_particle_type"].forEach(id => {
+      "loading_particle_type", "carbonization_kovalainen", "carbonization_sciacca"].forEach(id => {
       fetch("data/" + id + ".json")
         .then(r => r.json())
         .then(ds => this.setState(st => ({ dsets: Object.assign({}, st.dsets, { [id]: ds }) })))
@@ -1430,6 +1447,29 @@ class Component extends DCLogic {
     return d;
   }
 
+  curveClick(curves, tmax, steps) {
+    return e => {
+      const bounds = e.currentTarget.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const sample = Math.max(0, Math.min(steps, steps * (e.clientX - bounds.left) / bounds.width));
+      const left = Math.min(Math.floor(sample), steps - 1);
+      const mix = sample - left;
+      const y = e.clientY - bounds.top;
+      let closest = null;
+      let distance = 8;
+      for (const curve of curves) {
+        const f0 = curve.F(tmax * left / steps);
+        const f1 = curve.F(tmax * (left + 1) / steps);
+        const d = Math.abs(y - (1 - (f0 + (f1 - f0) * mix)) * bounds.height);
+        if (d < distance) {
+          distance = d;
+          closest = curve;
+        }
+      }
+      if (closest) closest.select();
+    };
+  }
+
   modelId(ds) {
     const want = this.state.model[ds.dataset_id];
     if (want && ds.models.some(m => m.id === want)) return want;
@@ -1465,7 +1505,7 @@ class Component extends DCLogic {
       const on = s.id === selId;
       const select = () => this.setState(st => ({ sel: Object.assign({}, st.sel, { [ds.dataset_id]: s.id }), draft: null }));
 
-      curves.push({ d: this.path(F, tmax, 140), c: s.style.color, w: on ? 3.2 : 1.8, op: on ? 1 : 0.45, select });
+      curves.push({ F, d: this.path(F, tmax, 140), c: s.style.color, w: on ? 3.2 : 1.8, op: on ? 1 : 0.45, select });
 
       const sh = shapes[s.style.marker] || shapes.o;
       s.data.forEach(p => points.push({
@@ -1531,10 +1571,12 @@ class Component extends DCLogic {
       yLabel: ds.axes.y.label,
       xLabel: ds.axes.x.label + ", " + ds.axes.x.units,
       xTicks: this.ticks(tmax).map(v => ({ v: String(v), l: (100 * v / tmax).toFixed(1) + "%" })),
-      curves, points, seriesRows, matrix,
+      curves, points, seriesRows, matrix, onCurveClick: this.curveClick(curves, tmax, 140),
       matrixHeads: ds.series.map(s => ({ label: s.label, c: s.style.color })),
       modelName: m.name,
       morphology: m.morphology,
+      exportTimeCourses: () => this.exportTimeCourses(ds.dataset_id + "-time-courses.csv",
+        this.literatureTimeCourses(ds, m), [this.timeCourseFormula(m.id)]),
       formula: m.formula_plain,
       p0Note: isSlow ? "Diffusion-limited regime \u2014 porosity p\u2080 is not used by this model; the parameter is the full dissolution time t_f." : null,
       models: ds.models.map(x => ({
@@ -1598,6 +1640,24 @@ class Component extends DCLogic {
 
   data() {
     return [
+      {
+        live: true,
+        liveTag: "live data · 3 series",
+        title: "Carbonization and hydrocarbonization in particle dissolution",
+        question: "How do TOPSi, TCPSi and UnTHCPSi compare? An indirect conversion of dissolved silicon and limiting-model fits.",
+        tags: ["porous silicon", "microparticle", "carbonization"],
+        source: "Kovalainen et al. · Eur. J. Pharm. Biopharm. · Fig. 2",
+        dataset: "carbonization_kovalainen"
+      },
+      {
+        live: true,
+        liveTag: "live data · 4 series",
+        title: "Surface modification of carbonized porous silicon films",
+        question: "Compare optical stability of carbonized, functionalized and reference porous silicon films.",
+        tags: ["porous silicon", "film", "carbonization"],
+        source: "Sciacca et al. · Dalton Trans. · Fig. 3",
+        dataset: "carbonization_sciacca"
+      },
       {
         live: true,
         liveTag: "live data \u00b7 4 series",
@@ -1902,10 +1962,10 @@ class Component extends DCLogic {
   }
 
   fitSeries(pts, p0, id) {
-    this._fits = this._fits || {};
-    const key = id + "|" + p0.toFixed(4) + "|" + pts.length + "|" + (pts[pts.length - 1] || {}).t +
-      "|" + pts.reduce((a, p) => a + p.F * 1.000173 + p.t * 0.000911, 0).toFixed(6);
-    if (this._fits[key]) return this._fits[key];
+    this._fits = this._fits || new Map();
+    const key = JSON.stringify([p0, pts]);
+    const cached = this._fits.get(id);
+    if (cached && cached.key === key) return cached.fits;
     const tmax = Math.max.apply(null, pts.map(p => p.t)) || 1;
     const mean = pts.reduce((a, p) => a + p.F, 0) / pts.length;
     const sst = pts.reduce((a, p) => a + (p.F - mean) * (p.F - mean), 0) || 1e-12;
@@ -1926,7 +1986,8 @@ class Component extends DCLogic {
       out[m] = { param: P, r2: 1 - e / sst, sse: e };
     });
     out.best = ["walls", "wires", "dots", "fragmentation", "slow"].reduce((b, m) => out[m].r2 > out[b].r2 ? m : b, "walls");
-    return (this._fits[key] = out);
+    this._fits.set(id, { key, fits: out });
+    return out;
   }
 
   anaVals() {
@@ -1954,9 +2015,11 @@ class Component extends DCLogic {
     const has = prepared.length > 0;
     const selId = has ? (prepared.some(s => s.id === a.sel) ? a.sel : prepared[0].id) : null;
     const selS = prepared.find(s => s.id === selId) || null;
-    const modelId = a.model === "auto" ? (selS && selS.fits ? selS.fits.best : "fragmentation") : a.model;
+    const modelFor = s => a.model === "auto" ? (s ? s.fits.best : "fragmentation") : a.model;
+    const modelId = modelFor(selS);
     const isSlow = modelId === "slow";
-    const modelName = { walls: "Cellular walls", wires: "Nanowires", dots: "Nanodots", fragmentation: "Fragmentation", slow: "Slow diffusion" }[modelId];
+    const modelNames = { walls: "Cellular walls", wires: "Nanowires", dots: "Nanodots", fragmentation: "Fragmentation", slow: "Slow diffusion" };
+    const modelName = modelNames[modelId];
 
     let tmax = 1;
     prepared.forEach(s => { tmax = Math.max(tmax, Math.max.apply(null, s.pts.map(p => p.t))); });
@@ -1970,9 +2033,10 @@ class Component extends DCLogic {
       const on = s.id === selId;
       const select = () => this.setAna({ sel: s.id }, true);
       if (s.fits) {
-        const P = s.fits[modelId].param;
-        const F = isSlow ? this.slowF(P) : this.fastF(modelId, p0, P);
-        curves.push({ d: this.cookCurve(F, tmax, 150), c: s.color, w: on ? 2.8 : 1.5, op: on ? 1 : 0.4, select });
+        const id = modelFor(s);
+        const P = s.fits[id].param;
+        const F = id === "slow" ? this.slowF(P) : this.fastF(id, p0, P);
+        curves.push({ F, d: this.cookCurve(F, tmax, 150), c: s.color, w: on ? 2.8 : 1.5, op: on ? 1 : 0.4, select });
       }
       s.pts.forEach(p => points.push({ l: (100 * p.t / tmax).toFixed(2) + "%", t: (100 * (1 - p.F)).toFixed(2) + "%",
         size: (on ? 9 : 6) + "px", c: s.color, op: on ? 1 : 0.45,
@@ -2067,8 +2131,8 @@ class Component extends DCLogic {
         flip: () => this.setState(st => ({ anaSeries: (st.anaSeries || []).map(r => r.id === s.id
           ? Object.assign({}, r, { orient: s.mode === "remaining" ? "dissolved" : "remaining" }) : r) })),
         remove: () => this.setState(st => ({ anaSeries: (st.anaSeries || []).filter(r => r.id !== s.id) })),
-        r2: s.fits ? s.fits[modelId].r2.toFixed(3) : "\u2014",
-        param: s.fits ? this.num(s.fits[modelId].param) : "\u2014"
+        r2: s.fits[modelFor(s)].r2.toFixed(3),
+        param: this.num(s.fits[modelFor(s)].param)
       })),
       fields: { p0: field("p0", "Initial porosity", "%", 30, 95, 0.5, false) },
       tinSec: seg(a.tin === "s"), tinMin: seg(a.tin === "min"), tinH: seg(a.tin === "h"), tinD: seg(a.tin === "d"),
@@ -2083,7 +2147,7 @@ class Component extends DCLogic {
       diaNm: seg(a.diaUnit === "nm"), diaUm: seg(a.diaUnit === "um"),
       setNm: () => this.setAna({ diaUnit: "nm" }, true), setUm: () => this.setAna({ diaUnit: "um" }, true),
       modelChips: ["walls", "wires", "dots", "fragmentation", "slow"].map(id => {
-        const on = modelId === id, nm = { walls: "Cellular walls", wires: "Nanowires", dots: "Nanodots", fragmentation: "Fragmentation", slow: "Slow diffusion" }[id];
+        const on = a.model === id, nm = modelNames[id];
         return { label: nm, r2: selS && selS.fits ? selS.fits[id].r2.toFixed(3) : "\u2014",
           r2c: selS && selS.fits && selS.fits.best === id ? "oklch(0.86 0.14 155)" : "oklch(0.62 0.02 220)",
           pick: () => this.setAna({ model: id }, true),
@@ -2119,18 +2183,23 @@ class Component extends DCLogic {
       matrixHeads: prepared.map(s => ({ label: s.name.length > 16 ? s.name.slice(0, 15) + "\u2026" : s.name, c: s.color })),
       matrix: ["walls", "wires", "dots", "fragmentation", "slow"].map(id => ({
         label: { walls: "Walls", wires: "Nanowires", dots: "Nanodots", fragmentation: "Fragment.", slow: "Slow diff." }[id],
-        fg: id === modelId ? "oklch(0.94 0.05 200)" : "oklch(0.70 0.02 220)",
+        fg: id === a.model ? "oklch(0.94 0.05 200)" : "oklch(0.70 0.02 220)",
         cells: prepared.map(s => ({ v: s.fits ? s.fits[id].r2.toFixed(3) : "\u2014",
           pick: () => this.setAna({ model: id, sel: s.id }, true),
           border: s.fits && s.fits.best === id ? "oklch(0.82 0.13 200 / 0.55)" : "oklch(0.82 0.10 210 / 0.12)",
-          bg: id === modelId ? "oklch(0.82 0.13 200 / 0.10)" : "transparent",
+          bg: id === modelFor(s) ? "oklch(0.82 0.13 200 / 0.10)" : "transparent",
           fg: s.fits && s.fits.best === id ? "oklch(0.90 0.10 200)" : "oklch(0.74 0.02 220)" }))
       })),
-      curves, points,
+      curves, points, onCurveClick: this.curveClick(curves, tmax, 150),
       xTicks: this.ticks(tmax / u.f).map(v => ({ v: String(v), l: (100 * v * u.f / tmax).toFixed(1) + "%" })),
       xLabel: "time, " + u.l,
       warns: warns.map(w => ({ t: w.t, c: w.lvl === "err" ? "oklch(0.80 0.16 25)" : w.lvl === "warn" ? "oklch(0.84 0.12 60)" : "oklch(0.70 0.04 205)" })),
       hasWarns: warns.length > 0,
+      exportTimeCourses: () => this.exportTimeCourses("psi-fit-time-courses.csv",
+        prepared.map((s, i) => ({ label: (i + 1) + " / " + s.name, unit: u.a, timeFactor: u.f,
+          tmax, points: s.pts, F: curves[i].F })), prepared.map(s => this.timeCourseFormula(modelFor(s))),
+        "Formula time t is in hours; CSV time columns use the displayed unit. Models by series: " +
+        prepared.map((s, i) => (i + 1) + " = " + modelNames[modelFor(s)]).join(" / ")),
       exportFits: () => {
         const rows = [["series", "n_points", "orientation", "model", "parameter_name", "parameter", "r2"].join(",")];
         prepared.forEach(s => { if (!s.fits) return;
@@ -2287,6 +2356,54 @@ class Component extends DCLogic {
   }
 
   savedRuns() { return this.state.cookSaved || []; }
+
+  timeCourseFormula(id) {
+    const aliases = { frag2: "fragmentation", slow_diffusion: "slow" };
+    return {
+      walls: "Cellular walls: F = clip((1 - 4/(1 + W0(y0*exp(y0 - 2*K*t)))^2)/(1 - p0)); y0 = 2/sqrt(p0) - 1",
+      wires: "Nanowires: F = clip(u^2/((1 + u^2)*(1 - p0))); u = max(sqrt((1 - p0)/p0) - K*t/2, 0)",
+      dots: "Nanodots: F = clip(v^3/((1 + v^3)*(1 - p0))); v = max(cbrt((1 - p0)/p0) - K*t/3, 0)",
+      fragmentation: "Fragmentation: F = clip((1 - w^2)/(1 - p0)); w = 1/(1 + W0(exp(-C - 1))); C = ln(sqrt(p0)/(1 - sqrt(p0))) - 1/sqrt(p0) + K*t/2",
+      slow: "Slow diffusion: F = (0.5 + cos((2*pi - acos(2*t/t_f - 1))/3))^3 for 0 <= t < t_f; F = 0 for t >= t_f"
+    }[aliases[id] || id];
+  }
+
+  saveTimeCourseCsv(filename, formulas, headers, rows, note = "") {
+    const csvRow = cells => cells.map(cell => {
+      if (cell == null) return "";
+      const value = String(cell);
+      return /[",\r\n]/.test(value) ? '"' + value.replace(/"/g, '""') + '"' : value;
+    }).join(",");
+    const comment = "# F is the remaining fraction; p0 is initial porosity; W0 is the principal Lambert W branch; clip limits F to [0,1]. " +
+      [...new Set(formulas)].join(" | ") + (note ? " | " + note : "");
+    this.download(new Blob([[comment, csvRow(headers), ...rows.map(csvRow)].join("\r\n") + "\r\n"],
+      { type: "text/csv;charset=utf-8" }), filename);
+  }
+
+  literatureTimeCourses(ds, model) {
+    return ds.series.map(s => {
+      const param = this.paramOf(ds, model.id, s.id, s.fits[model.id].param);
+      return { label: ds.dataset_id + " / " + s.label, unit: ds.axes.x.units, timeFactor: 1,
+        tmax: this.tmax(ds), points: s.data, F: this.evaluator(model, s, param) };
+    });
+  }
+
+  exportTimeCourses(filename, series, formulas, note) {
+    const headers = series.flatMap(({ label, unit }) => [
+      label + " / observed time (" + unit + ")", label + " / observed F",
+      label + " / fitted time (" + unit + ")", label + " / fitted F"
+    ]);
+    const steps = 1000;
+    const count = Math.max(steps + 1, ...series.map(s => s.points.length));
+    const rows = Array.from({ length: count }, (_, i) => series.flatMap(s => {
+      // Spacing concentrates samples near the start, where fast curves can drop sharply.
+      const t = s.tmax * (i / steps) ** 2;
+      const p = s.points[i];
+      return [p && p.t / s.timeFactor, p && p.F,
+        i <= steps ? t / s.timeFactor : null, i <= steps ? s.F(t) : null];
+    }));
+    this.saveTimeCourseCsv(filename, formulas, headers, rows, note);
+  }
 
   download(blob, name) {
     const a = document.createElement("a");
@@ -2503,18 +2620,27 @@ class Component extends DCLogic {
       },
       reset: () => this.setState({ cook: cd, cookTxt: {}, cookSaved: [] }),
       exportCsv: () => {
-        const n = 200, tm = (R2.t99 || R2.fin || 24) * 1.15, uu = this.tu(c);
-        const cols = ["time_" + c.tUnit, "remaining_fraction", "remaining_percent"]
+        const cols = ["time_" + u.a, "remaining_fraction", "remaining_percent"]
           .concat(saved.map((s, i) => "saved_" + (i + 1) + "_remaining_fraction"));
         const sf = saved.map(s => s.isSlow ? this.slowF(s.tf) : this.fastF(s.model, s.p0, s.K));
-        const rows = [cols.join(",")];
-        for (let i = 0; i <= n; i++) { const t = tm * i / n, v = R2.F(t);
-          rows.push([(t / uu.f).toFixed(6), v.toFixed(6), (100 * v).toFixed(3)]
-            .concat(sf.map(f => f(t).toFixed(6))).join(",")); }
-        const head = "# PSi degradation \u2014 model estimate, requires experimental verification\n" +
-          "# j0_app=" + this.num(R2.jApp) + " nmol/m2/s, lambda0=" + this.num(R2.lam0) + " 1/h, K=" + this.num(R2.K) +
-          " 1/h, phi0^2=" + this.num(R2.phi2) + ", model=" + modelName + "\n";
-        this.download(new Blob([head + rows.join("\n")], { type: "text/csv" }), "psi-design-curve.csv");
+        const formulas = [this.timeCourseFormula(R2.model)]
+          .concat(saved.map(s => this.timeCourseFormula(s.isSlow ? "slow" : s.model)));
+        const models = ["Current = " + modelName].concat(saved.map((s, i) => "saved_" + (i + 1) + " = " + s.modelName));
+        if (R2.altF) {
+          cols.push("alternate_remaining_fraction");
+          sf.push(R2.altF);
+          formulas.push(this.timeCourseFormula(R2.isSlow ? "fragmentation" : "slow"));
+          models.push("alternate = " + R2.altName);
+        }
+        const steps = 1000;
+        const rows = Array.from({ length: steps + 1 }, (_, i) => {
+          const t = tmax * (i / steps) ** 2, v = R2.F(t);
+          return [t / u.f, v, 100 * v].concat(sf.map(f => f(t)));
+        });
+        this.saveTimeCourseCsv("psi-design-curve.csv", formulas, cols, rows,
+          models.join(" / ") + ". Formula time t is in hours; CSV time uses the displayed unit. Model estimate, experimental verification required." +
+          " j0_app=" + this.num(R2.jApp) + " nmol/m2/s, lambda0=" + this.num(R2.lam0) + " 1/h, K=" + this.num(R2.K) +
+          " 1/h, phi0^2=" + this.num(R2.phi2));
       },
       exportPng: () => {
         const W = 1100, H = 620, L = 90, Rp = 34, T = 34, B = 84;
@@ -2586,7 +2712,8 @@ class Component extends DCLogic {
     const detDs = det && det.live ? this.state.dsets[det.dataset] : null;
     const live = detDs ? this.buildLive(detDs) : null;
 
-    const filterLabels = ["porous silicon", "silica", "nanoparticle", "microparticle", "pore size", "porosity", "aggregation", "coating", "oxidation", "annealing", "pH", "temperature", "agitation", "loading", "drug loading"];
+    const literature = all.filter(e => e.live).map(e => this.state.dsets[e.dataset]);
+    const filterLabels = ["porous silicon", "silica", "nanoparticle", "microparticle", "pore size", "porosity", "aggregation", "coating", "oxidation", "annealing", "carbonization", "pH", "temperature", "agitation", "loading", "drug loading"];
     const sandboxNav = this.props.sandboxLabel || "Sandbox";
 
     return {
@@ -2628,6 +2755,14 @@ class Component extends DCLogic {
         label: l, on: !!this.state.filters[l],
         toggle: () => this.setState(st => ({ filters: Object.assign({}, st.filters, { [l]: !st.filters[l] }) }))
       })),
+      allTimeCoursesReady: literature.length > 0 && literature.every(Boolean),
+      exportAllTimeCourses: () => {
+        const plots = literature.map(ds => ({ ds, model: ds.models.find(m => m.id === this.modelId(ds)) }));
+        this.exportTimeCourses("psi-literature-time-courses.csv",
+          plots.flatMap(({ ds, model }) => this.literatureTimeCourses(ds, model)),
+          plots.map(({ model }) => this.timeCourseFormula(model.id)),
+          "Models by dataset: " + plots.map(({ ds, model }) => ds.dataset_id + " = " + model.name).join(" / "));
+      },
       shownExamples: shown,
       noResults: shown.length === 0,
       resultCount: shown.length + " of " + all.length + " examples",
